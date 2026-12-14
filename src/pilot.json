@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "deckId": "intermediate-pilot",
+  "catalogSha256": "210b8ae1c0b458655ab6847ab4396864b14fd1b9ce450e5f0991e62f8f6b3375",
+  "cards": [
+    {
+      "code": "56RL2D3",
+      "workGid": "c9790161",
+      "partGid": "c9790161",
+      "composer": "Albéniz, Isaac",
+      "work": "Suite española no. 1, op. 47: V. Asturias (Leyenda)",
+      "movement": "V. Asturias (Leyenda)",
+      "year": 1892,
+      "deezerIds": [
+        71910929,
+        65506335,
+        74338744
+      ]
+    },
+    {
+      "code": "5RGLGZM",
+      "workGid": "eee93bf3",
+      "partGid": "c20c22ca",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Brandenburg Concerto No. 3 in G major, BWV 1048",
+      "movement": "Brandenburgisches Konzert Nr. 3 G-Dur, BWV 1048: I. Allegro",
+      "year": 1720,
+      "deezerIds": [
+        1476894392
+      ]
+    },
+    {
+      "code": "3CVJWG9",
+      "workGid": "55b871c7",
+      "partGid": "b80b189d",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Cello Suite No. 1 in G major, BWV 1007",
+      "movement": "I. Prélude",
+      "year": 1723,
+      "deezerIds": [
+        2774887481
+      ]
+    },
+    {
+      "code": "5ZAE6QK",
+      "workGid": "fe8612d1",
+      "partGid": "88498de8",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Concerto for 2 Violins in D minor, BWV 1043",
+      "movement": "II. Largo ma non tanto",
+      "year": 1731,
+      "deezerIds": [
+        66400238,
+        3050716431,
+        1556463192,
+        1814872177,
+        2042437547
+      ]
+    },
+    {
+      "code": "2GP5TD2",
+      "workGid": "1d51e560",
+      "partGid": "6934e59b",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Goldberg Variations, BWV 988",
+      "movement": "Aria",
+      "year": 1741,
+      "deezerIds": [
+        2531329811
+      ]
+    },
+    {
+      "code": "5MNNGNP",
+      "workGid": "e74a3a95",
+      "partGid": "29930a4b",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Keyboard Concerto in D minor, BWV 1052",
+      "movement": "I. Allegro",
+      "year": 1738,
+      "deezerIds": [
+        855957082,
+        3380166,
+        2609006292,
+        68276962,
+        71722122
+      ]
+    },
+    {
+      "code": "2DTTJHL",
+      "workGid": "179cc1f2",
+      "partGid": "c98f3754",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Orchestral Suite no. 2 in B minor, BWV 1067",
+      "movement": "VII. Badinerie",
+      "year": 1739,
+      "deezerIds": [
+        65527749
+      ]
+    },
+    {
+      "code": "2DQHL7G",
+      "workGid": "1767c8ae",
+      "partGid": "51bb8773",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Orchestral Suite no. 3 in D major, BWV 1068",
+      "movement": "Orchestral Suite no. 3 in D major, BWV 1068: II. Air",
+      "year": 1730,
+      "deezerIds": [
+        92828844,
+        2083487547,
+        3270536181,
+        65726713,
+        3063099
+      ]
+    },
+    {
+      "code": "34UZEXL",
+      "workGid": "45afb3b2",
+      "partGid": "eeb9e808",
+      "composer": "Bach, Johann Sebastian",
+      "work": "St Matthew Passion, BWV 244",
+      "movement": "Teil II, XXXIX. Aria (Alto) \"Erbarme dich, mein Gott\"",
+      "year": 1727,
+      "deezerIds": [
+        3433016,
+        2905969071,
+        68284683,
+        3018311901,
+        401218332
+      ]
+    },
+    {
+      "code": "4YP493M",
+      "workGid": "bd511c33",
+      "partGid": "735d5be0",
+      "composer": "Bach, Johann Sebastian",
+      "work": "The Well-Tempered Clavier, BWV 846–893",
+      "movement": "The Well-Tempered Clavier, Book I: Prelude and Fugue no. 1 in C major, BWV 846: Prelude",
+      "year": 1722,
+      "deezerIds": [
+        2436146035,
+        2436145935,
+        653772862,
+        636758282,
+        3223398421
+      ]
+    },
+    {
+      "code": "54H3HAC",
+      "workGid": "c4f0bd0a",
+      "partGid": "00403271",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Toccata and Fugue in D minor, BWV 565",
+      "movement": "I. Toccata",
+      "year": 1707,
+      "deezerIds": [
+        2788537702
+      ]
+    },
+    {
+      "code": "3CN9RHD",
+      "workGid": "5543ddeb",
+      "partGid": "8d6f551f",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Violin Concerto in A minor, BWV 1041",
+      "movement": "I. Allegro",
+      "year": 1723,
+      "deezerIds": [
+        2448584415,
+        66400231,
+        3050716391,
+        2722770422,
+        1814872417
+      ]
+    },
+    {
+      "code": "2JCENRP",
+      "workGid": "20a652f5",
+      "partGid": "36f493da",
+      "composer": "Bach, Johann Sebastian",
+      "work": "Violin Partita no. 2 in D minor, BWV 1004",
+      "movement": "V. Chaconne",
+      "year": 1720,
+      "deezerIds": [
+        66400244,
+        2771179581,
+        1234684892,
+        2631340332,
+        1698620347
+      ]
+    },
+    {
+      "code": "2HDW8PZ",
+      "workGid": "1ebe1abf",
+      "partGid": "1ebe1abf",
+      "composer": "Barber, Samuel",
+      "work": "Adagio for Strings",
+      "movement": "Adagio for Strings",
+      "year": 1936,
+      "deezerIds": [
+        68247047,
+        68300128,
+        124434664,
+        71726468,
+        2789020182
+      ]
+    },
+    {
+      "code": "4QGUJER",
+      "workGid": "aced4197",
+      "partGid": "aced4197",
+      "composer": "Beethoven, Ludwig van",
+      "work": "Bagatelle for Piano in A minor “Für Elise”, WoO 59",
+      "movement": "Bagatelle for Piano in A minor “Für Elise”, WoO 59",
+      "year": 1810,
+      "deezerIds": [
+        653772872,
+        780635622,
+        2321552895,
+        3062923,
+        3398956101
+      ]
+    },
+    {
+      "code": "2QX4Z2E",
+      "workGid": "2dd17c0c",
+      "partGid": "8039ddb5",
+      "composer": "Beethoven, Ludwig van",
+      "work": "Concerto for Piano and Orchestra no. 4 in G major, op. 58",
+      "movement": "III. Rondo. Vivace",
+      "year": 1807,
+      "deezerIds": [
+        2770578761
+      ]
+    }
+  ]
+}

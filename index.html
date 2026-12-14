@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf0dc" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Hör mal wer da donnert</title>
+  </head>
+  <body>
+    <svg class="backdrop" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-100 870C140 815 440 395 810 295" stroke="#f7b629" stroke-width="88" fill="none"/>
+      <path d="M-110 940C170 887 473 464 832 349M115 1020C330 849 566 958 800 666" stroke="#e96428" stroke-width="60" fill="none"/>
+      <path d="M-45 1000C152 841 490 949 744 601" stroke="#19839a" stroke-width="55" fill="none"/>
+      <g transform="translate(-24 67) rotate(-21)" fill="#20506a" stroke="#20506a" opacity=".48">
+        <path d="M0 0h225M0 11h225M0 22h225M0 33h225M0 44h225" fill="none"/>
+        <path d="M44 29V3m36 14v-27m40 48V13m34 13V2m41 12v-26" stroke-width="2"/>
+        <ellipse cx="39" cy="30" rx="6" ry="4"/><ellipse cx="75" cy="18" rx="6" ry="4"/>
+        <ellipse cx="115" cy="39" rx="6" ry="4"/><ellipse cx="149" cy="27" rx="6" ry="4"/>
+        <ellipse cx="190" cy="15" rx="6" ry="4"/>
+      </g>
+      <g transform="translate(35 85) rotate(18)" stroke="#743b27" stroke-linejoin="round">
+        <path d="M-7 91C-23 80-43 96-41 112c2 15 14 21 12 35-2 12-17 17-20 38-7 50 99 50 92 0-3-21-18-26-20-38-2-14 10-20 12-35 2-16-18-32-34-21Z" fill="#da7537" stroke-width="3"/>
+        <path d="M-9 6H3l5 162H-14Z" fill="#20435a" stroke-width="2"/>
+        <path d="M-17 174h28M-6 9l-3 190m7-190-2 190M2 9l3 190" fill="none" stroke="#f8e6c8" stroke-width="1.2"/>
+        <path d="M-10 194h14l6 21h-26Z" fill="#20435a"/>
+        <ellipse cx="-3" cy="4" rx="10" ry="13" fill="#d17a42" stroke-width="3"/>
+      </g>
+    </svg>
+    <main>
+      <header class="masthead">
+        <details class="about">
+          <summary aria-label="About and print cards">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg>
+          </summary>
+          <div class="menu">
+            <a href="./hoer-mal-wer-da-donnert-beispielkarten.pdf">Download 12 sample cards</a>
+            <a href="./hoer-mal-wer-da-donnert-480-karten.pdf">Download all 480 cards</a>
+            <p>Internet required for Deezer previews. No sign-in in this app.</p>
+            <button id="sample" class="text-button" type="button" disabled>Try a sample card</button>
+          </div>
+        </details>
+        <h1 lang="de">Hör mal wer da donnert</h1>
+        <p class="edition" lang="de">Stoff quer durch die Musikgeschichte</p>
+        <svg class="flourish" viewBox="0 0 230 32" aria-hidden="true">
+          <defs><linearGradient id="flourish-color"><stop stop-color="#e85a20"/><stop offset="1" stop-color="#f7b629"/></linearGradient></defs>
+          <path d="M4 26C40-12 119 32 168 24c22-3 43-10 58-21C207 23 183 30 157 30 97 30 38-3 4 26Z" fill="url(#flourish-color)"/>
+        </svg>
+      </header>
+      <p id="startup-notice" class="panel" role="status">The player hasn’t started. Open the hosted HTTPS link in Safari or Chrome, not a downloaded HTML file or a Nextcloud preview. If you already opened the hosted link, reload it or check that the whole <code>dist</code> folder was uploaded.</p>
+      <div class="panel game">
+      <section id="player" class="player" aria-labelledby="player-title" hidden>
+        <div class="track-line"><span id="track-state">Selected track</span><span id="track-code"></span></div>
+        <h2 id="player-title" tabindex="-1">Mystery track</h2>
+        <p class="tagline">Listen. Guess. Place it in time.</p>
+        <audio id="audio" preload="none"></audio>
+        <div class="transport">
+          <div class="play-stage">
+            <svg class="wave" viewBox="0 0 104 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 27v6m12-10v14m12-19v24m12-17v10m12-23v36m12-29v22m12-36v50m12-37v24m12-17v10"/></svg>
+            <button id="play" type="button" disabled>
+            <svg class="button-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path class="play-icon" d="M7 4v16l14-8z" />
+              <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+            </svg>
+            <span id="play-label">Play</span>
+            </button>
+            <svg class="wave wave-right" viewBox="0 0 104 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 27v6m12-10v14m12-19v24m12-17v10m12-23v36m12-29v22m12-36v50m12-37v24m12-17v10"/></svg>
+          </div>
+          <button id="replay" type="button" disabled><span class="control-icon" aria-hidden="true">↺</span>Replay</button>
+          <button id="stop" type="button" disabled><span class="control-icon stop-icon" aria-hidden="true"></span>Stop</button>
+          <p id="status" role="status"></p>
+          <button id="retry" type="button" hidden>Retry preview</button>
+        </div>
+      </section>
+      <section class="scanner" aria-label="Find a card">
+        <button class="primary" id="scan" type="button" aria-controls="scan-stage" aria-expanded="false" disabled>
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4M8 12h8" />
+          </svg>
+          <span id="scan-label">Scan a card</span>
+        </button>
+        <div id="scan-stage" class="scan-stage" hidden>
+          <video id="camera" playsinline muted aria-label="QR scanner camera"></video>
+          <div class="viewfinder" aria-hidden="true"></div>
+        </div>
+        <p id="scan-status" role="status" hidden></p>
+        <details id="manual" class="manual">
+          <summary>Enter card code manually</summary>
+          <form id="lookup">
+            <label for="code">Seven-character card code</label>
+            <div class="actions">
+              <input id="code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" spellcheck="false" required disabled />
+              <button id="load" type="submit" disabled>Load card</button>
+            </div>
+          </form>
+        </details>
+      </section>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
