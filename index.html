@@ -49,12 +49,10 @@
       </header>
       <p id="startup-notice" class="panel" role="status">The player hasn’t started. Open the hosted HTTPS link in Safari or Chrome, not a downloaded HTML file or a Nextcloud preview. If you already opened the hosted link, reload it or check that the whole <code>dist</code> folder was uploaded.</p>
       <div class="panel game">
-      <section id="player" class="player"       aria-label="Player" hidden>
-        <p class="tagline">Listen. Guess. Place it in time.</p>
+      <section id="player" class="player" aria-label="Player" hidden>
         <audio id="audio" preload="none"></audio>
         <div class="transport">
           <div class="play-stage">
-            <svg class="wave" viewBox="0 0 104 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 27v6m12-10v14m12-19v24m12-17v10m12-23v36m12-29v22m12-36v50m12-37v24m12-17v10"/></svg>
             <button id="play" type="button" disabled>
             <svg class="button-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path class="play-icon" d="M7 4v16l14-8z" />
@@ -62,10 +60,11 @@
             </svg>
             <span id="play-label">Play</span>
             </button>
-            <svg class="wave wave-right" viewBox="0 0 104 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 27v6m12-10v14m12-19v24m12-17v10m12-23v36m12-29v22m12-36v50m12-37v24m12-17v10"/></svg>
           </div>
           <button id="replay" type="button" disabled><span class="control-icon" aria-hidden="true">↺</span>Replay</button>
           <button id="stop" type="button" disabled><span class="control-icon stop-icon" aria-hidden="true"></span>Stop</button>
+          <button id="reveal" type="button" disabled>Reveal the answer</button>
+          <div id="answer" class="answer" hidden><p id="answer-composer"></p><p id="answer-work"></p><p id="answer-year"></p></div>
           <p id="status" role="status"></p>
           <button id="retry" type="button" hidden>Retry preview</button>
         </div>

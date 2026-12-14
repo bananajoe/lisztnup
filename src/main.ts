@@ -26,6 +26,41 @@ const playLabel = get('play-label');
 const replay = get<HTMLButtonElement>('replay');
 const stop = get<HTMLButtonElement>('stop');
 const retry = get<HTMLButtonElement>('retry');
+const reveal = get<HTMLButtonElement>('reveal');
+const answer = get('answer');
+const answerComposer = get('answer-composer');
+const answerWork = get('answer-work');
+const answerYear = get('answer-year');
+
+type Answer = { code: string; composer: string; work: string; year: number };
+let answers: Promise<Map<string, Answer>> | undefined;
+function loadAnswers() {
+  answers ??= import('./deck.json').then(({ default: deck }) =>
+    new Map((deck.cards as Answer[]).map((entry) => [entry.code, entry])));
+  return answers;
+}
+
+function hideAnswer() {
+  answer.hidden = true;
+  reveal.hidden = false;
+}
+
+async function showAnswer() {
+  if (!card) return;
+  const current = card;
+  try {
+    const entry = (await loadAnswers()).get(current.code);
+    if (card !== current || !entry) return;
+    answerComposer.textContent = entry.composer;
+    answerWork.textContent = entry.work;
+    answerYear.textContent = String(entry.year);
+    answer.hidden = false;
+    reveal.hidden = true;
+  } catch (error) {
+    answers = undefined;
+    console.warn('Could not load the answer:', error);
+  }
+}
 
 type Card = { code: string; deezerIds: number[] };
 const cards = new Map(Object.entries(index).map(([code, deezerIds]) => [code, { code, deezerIds }]));
@@ -115,6 +150,8 @@ function select(value: string) {
   input.value = '';
   manual.open = false;
   player.hidden = false;
+  hideAnswer();
+  reveal.disabled = false;
   void prepare(next);
   if (player.getBoundingClientRect().top < 0 || play.getBoundingClientRect().bottom > window.innerHeight) {
     player.scrollIntoView({ block: 'start' });
@@ -239,6 +276,7 @@ stop.onclick = () => {
   audio.currentTime = 0;
   status.textContent = 'Stopped. Tap Play to start again.';
 };
+reveal.onclick = () => void showAnswer();
 retry.onclick = () => { if (card) void prepare(card); };
 audio.addEventListener('play', () => { if (!audio.paused && !play.disabled) showPlaybackState(true); });
 audio.addEventListener('playing', () => {
