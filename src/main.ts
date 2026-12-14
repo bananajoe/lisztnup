@@ -21,9 +21,6 @@ const video = get<HTMLVideoElement>('camera');
 const audio = get<HTMLAudioElement>('audio');
 const status = get('status');
 const player = get('player');
-const playerTitle = get('player-title');
-const trackState = get('track-state');
-const trackCode = get('track-code');
 const play = get<HTMLButtonElement>('play');
 const playLabel = get('play-label');
 const replay = get<HTMLButtonElement>('replay');
@@ -48,7 +45,6 @@ function showScanStatus(message: string) {
 function showPlaybackState(playing: boolean) {
   play.toggleAttribute('data-playing', playing);
   playLabel.textContent = playing ? 'Pause' : 'Play';
-  trackState.textContent = playing ? 'Now playing' : 'Selected track';
 }
 
 function controls(ready: boolean) {
@@ -114,14 +110,12 @@ function select(value: string) {
   }
 
   card = next;
-  trackCode.textContent = `Card ${next.code}`;
   stopCamera();
   showScanStatus('');
   input.value = '';
   manual.open = false;
   player.hidden = false;
   void prepare(next);
-  playerTitle.focus({ preventScroll: true });
   if (player.getBoundingClientRect().top < 0 || play.getBoundingClientRect().bottom > window.innerHeight) {
     player.scrollIntoView({ block: 'start' });
   }

@@ -183,7 +183,7 @@ input {
 .wave { width: min(100%, 7.5rem); color: #d88917; }
 .wave-right { transform: scaleX(-1); }
 #play {
-  width: clamp(4.65rem, 22vw, 7.25rem);
+  width: clamp(7rem, 42vw, 11rem);
   aspect-ratio: 1;
   padding: 0;
   border: 3px double #fff8e9;
