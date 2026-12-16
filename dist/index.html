@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fbf0dc" />
     <meta name="referrer" content="no-referrer" />
-    <title>Hör mal wer da donnert</title>
-    <script type="module" crossorigin src="./assets/index-WUytX4mj.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bid14GXu.css">
+    <title>Hör mal, wer da donnert!</title>
+    <script type="module" crossorigin src="./assets/index-B2MQiCFz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-eosjvQ6L.css">
   </head>
   <body>
     <svg class="backdrop" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -38,12 +38,13 @@
           <div class="menu">
             <a href="./hoer-mal-wer-da-donnert-beispielkarten.pdf">Download 12 sample cards</a>
             <a href="./hoer-mal-wer-da-donnert-480-karten.pdf">Download all 480 cards</a>
+            <a href="./hoer-mal-wer-da-donnert-chorkarten.pdf">Download 120 choir expansion cards</a>
             <p>Internet required for Deezer previews. No sign-in in this app.</p>
             <button id="sample" class="text-button" type="button" disabled>Try a sample card</button>
           </div>
         </details>
-        <h1 lang="de">Hör mal wer da donnert</h1>
-        <p class="edition" lang="de">Stoff quer durch die Musikgeschichte</p>
+        <h1 lang="de">Hör mal, wer da donnert!</h1>
+        <p class="edition" lang="de">Der Stoff, aus dem Musikgeschichte ist.</p>
         <svg class="flourish" viewBox="0 0 230 32" aria-hidden="true">
           <defs><linearGradient id="flourish-color"><stop stop-color="#e85a20"/><stop offset="1" stop-color="#f7b629"/></linearGradient></defs>
           <path d="M4 26C40-12 119 32 168 24c22-3 43-10 58-21C207 23 183 30 157 30 97 30 38-3 4 26Z" fill="url(#flourish-color)"/>
@@ -51,10 +52,14 @@
       </header>
       <p id="startup-notice" class="panel" role="status">The player hasn’t started. Open the hosted HTTPS link in Safari or Chrome, not a downloaded HTML file or a Nextcloud preview. If you already opened the hosted link, reload it or check that the whole <code>dist</code> folder was uploaded.</p>
       <div class="panel game">
-      <section id="player" class="player" aria-label="Player" hidden>
+      <section id="player" class="player" aria-labelledby="player-title" hidden>
+        <div class="track-line"><span id="track-state">Selected track</span><span id="track-code"></span></div>
+        <h2 id="player-title" tabindex="-1">Mystery track</h2>
+        <p class="tagline">Listen. Guess. Place it in time.</p>
         <audio id="audio" preload="none"></audio>
         <div class="transport">
           <div class="play-stage">
+            <svg class="wave" viewBox="0 0 104 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 27v6m12-10v14m12-19v24m12-17v10m12-23v36m12-29v22m12-36v50m12-37v24m12-17v10"/></svg>
             <button id="play" type="button" disabled>
             <svg class="button-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path class="play-icon" d="M7 4v16l14-8z" />
@@ -62,11 +67,10 @@
             </svg>
             <span id="play-label">Play</span>
             </button>
+            <svg class="wave wave-right" viewBox="0 0 104 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 27v6m12-10v14m12-19v24m12-17v10m12-23v36m12-29v22m12-36v50m12-37v24m12-17v10"/></svg>
           </div>
           <button id="replay" type="button" disabled><span class="control-icon" aria-hidden="true">↺</span>Replay</button>
           <button id="stop" type="button" disabled><span class="control-icon stop-icon" aria-hidden="true"></span>Stop</button>
-          <button id="reveal" type="button" disabled>Reveal the answer</button>
-          <div id="answer" class="answer" hidden><p id="answer-composer"></p><p id="answer-work"></p><p id="answer-year"></p></div>
           <p id="status" role="status"></p>
           <button id="retry" type="button" hidden>Retry preview</button>
         </div>

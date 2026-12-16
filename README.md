@@ -1,6 +1,6 @@
-# Hör mal wer da donnert
+# Hör mal, wer da donnert!
 
-*Stoff quer durch die Musikgeschichte*
+*Der Stoff, aus dem Musikgeschichte ist.*
 
 Standalone phone web app for printed timeline cards. The upstream checkout is not required to run it.
 
@@ -17,6 +17,8 @@ For phone testing, run `npm run build` and serve `dist` from an HTTPS static hos
 
 Upload the entire `dist` folder, including `assets`. Do not open `index.html` directly or preview it in Nextcloud; that can prevent the controls from loading. If a valid card is found but the player cannot reach Deezer, the site is running and the audio request is the part that failed.
 
-The menu links to a 12-card sample sheet and the full 480-card deck (40 double-sided sheets, 80 PDF pages). The samples are also the first sheet of the full deck. Print on A4 at actual size (100%), double-sided, flipping on the long edge. Each card is 60 × 60 mm; cut using the QR-side outlines.
+The menu links to a 12-card sample sheet and the full 480-card deck (40 double-sided sheets, 80 PDF pages). The same 12 cards are also the first sheet of the full deck. Print on A4 at actual size (100%), double-sided, flipping on the long edge. Each card is 60 × 60 mm. Follow the short QR-side edge marks on the sample sheet or the QR-side outlines on the full deck.
 
-To regenerate the print-ready HTML and app index, run `npm run print:cards -- print 'C:\Software\LisztnUp\lisztnup\static\lisztnup.json'`. Print the two HTML files to PDF with backgrounds enabled and browser headers and footers disabled, save the PDFs under `public`, then rebuild. The catalog derives from [jacbz/lisztnup](https://github.com/jacbz/lisztnup) under its repository license. Before sharing the full deck, verify live preview availability and Deezer’s terms for the intended use. Signed-out playback on target phones has not yet been verified.
+The menu also links to a separate 120-card choir expansion (10 double-sided sheets). Mix it into the main deck or play it on its own. Use the short QR-side edge marks when cutting. The original 40 choir cards are still first: if you already printed them, start with PDF pages 7–20 and keep only the eight new cards from the first of those sheets.
+
+To regenerate the print-ready HTML and app index, run `npm run print:cards -- print 'C:\Software\LisztnUp\lisztnup\static\lisztnup.json'`. Print the HTML files to PDF with backgrounds enabled and browser headers and footers disabled, save the PDFs under `public`, then rebuild. The catalog derives from [jacbz/lisztnup](https://github.com/jacbz/lisztnup) under its repository license. Before sharing the decks, verify live preview availability and Deezer’s terms for the intended use. Signed-out playback on target phones has not yet been verified.

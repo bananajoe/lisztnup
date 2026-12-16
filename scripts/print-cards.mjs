@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import QRCode from 'qrcode';
 import { additions, germanTitle, normalName } from './card-titles.mjs';
+import { choirSelections, extraChoirSelections, jenkins } from './choir-cards.mjs';
 
 const [, , output, catalogPath] = process.argv;
 if (!output || !catalogPath) throw new Error('Usage: npm run print:cards -- <output folder> <upstream catalog JSON>');
@@ -69,6 +70,34 @@ assert.equal(deck.length, 480);
 assert.equal(new Set(deck.map(({ code }) => code)).size, deck.length);
 assert.ok(deck.every(({ code }) => appIndex[code]?.length));
 
+function addChoirCard(key, { composer, year, work, deezerIds }) {
+  const code = codeFor(createHash('sha256').update(`choir:${key}`).digest('hex').slice(0, 8));
+  assert.ok(composer && year && work && deezerIds?.length, `Incomplete choir card ${key}`);
+  assert.ok(!workCodes.has(code) && !appIndex[code], `Duplicate choir card code ${code}`);
+  appIndex[code] = [...new Set(deezerIds)];
+  return { code, composer, year, work };
+}
+
+const deckTrackIds = new Set(deck.flatMap(({ code }) => appIndex[code]));
+const allChoirSelections = [...choirSelections, ...extraChoirSelections];
+assert.equal(new Set(allChoirSelections.map(([workGid]) => workGid)).size, allChoirSelections.length);
+function choirCard([workGid, partGid, title, year]) {
+  const work = byGid.get(workGid);
+  assert.ok(work?.type === 'vocal', `Unknown vocal work ${workGid}`);
+  const part = work.parts.find(({ gid }) => gid === partGid);
+  assert.ok(!part?.deezer.some((id) => deckTrackIds.has(id)), `Choir recording already in the main deck: ${partGid}`);
+  return addChoirCard(partGid, {
+    composer: composers.get(work.composer_gid ?? work.composer),
+    year: year ?? work.end_year ?? work.begin_year,
+    work: title,
+    deezerIds: part?.deezer,
+  });
+}
+const byCode = (a, b) => a.code.localeCompare(b.code, 'en');
+const originalChoir = [...choirSelections.map(choirCard), addChoirCard(`deezer:${jenkins.deezerIds[0]}`, jenkins)];
+const choir = [...originalChoir.sort(byCode), ...extraChoirSelections.map(choirCard).sort(byCode)];
+assert.equal(choir.length, 120);
+
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const paper = '#fffaef';
 const art = `<svg class="ribbons" viewBox="0 0 100 100" aria-hidden="true"><g fill="none">
@@ -109,7 +138,11 @@ function backArt(firstCode) {
   return `<svg class="sheet-art" viewBox="0 0 190 250" aria-hidden="true" fill="none">${sweeps.join('')}</svg>`;
 }
 
-async function print(cards, filename) {
+const cutMarks = `<svg class="sheet-art" viewBox="0 0 190 250" aria-hidden="true" fill="none" stroke="#103956" stroke-width=".22">
+<path d="M5 0v3m60-3v3m60-3v3m60-3v3M5 247v3m60-3v3m60-3v3m60-3v3M0 5h3m-3 60h3m-3 60h3m-3 60h3m-3 60h3M187 5h3m-3 60h3m-3 60h3m-3 60h3m-3 60h3"/>
+</svg>`;
+
+async function print(cards, filename, { edgeMarks = false } = {}) {
   const pages = [];
   for (let start = 0; start < cards.length; start += 12) {
     const batch = cards.slice(start, start + 12);
@@ -127,16 +160,16 @@ async function print(cards, filename) {
       const size = work.length > 85 ? 'long' : work.length > 58 ? 'medium' : '';
       return `<article class="back"><b>${escape(normalName(composer))}</b><strong>${year}</strong><div class="title ${size}">${escape(work)}</div></article>`;
     });
-    pages.push(`<section><div class="bleed" aria-hidden="true"></div>${fronts.join('')}</section><section><div class="bleed" aria-hidden="true">${backArt(batch[0].code)}</div>${backs.join('')}</section>`);
+    pages.push(`<section><div class="bleed" aria-hidden="true">${edgeMarks ? cutMarks : ''}</div>${fronts.join('')}</section><section><div class="bleed" aria-hidden="true">${backArt(batch[0].code)}</div>${backs.join('')}</section>`);
   }
-  writeFileSync(join(output, filename), `<!doctype html><html lang="de"><meta charset="utf-8"><title>Hör mal wer da donnert · Spielkarten</title><style>
+  writeFileSync(join(output, filename), `<!doctype html><html lang="de"><meta charset="utf-8"><title>Hör mal, wer da donnert! · Spielkarten</title><style>
 @page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;color:#103956;font:10pt Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 section{position:relative;isolation:isolate;padding:28.5mm 15mm;display:grid;grid-template-columns:repeat(3,60mm);grid-template-rows:repeat(4,60mm);height:297mm;break-after:page}
 .bleed{position:absolute;z-index:-1;inset:23.5mm 10mm;background:${paper}}
 .sheet-art{display:block;width:100%;height:100%;opacity:.32}
 section:last-child{break-after:auto}article{isolation:isolate;position:relative;overflow:hidden;width:60mm;height:60mm;text-align:center;padding:4mm 5mm}
 .ribbons{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.30}
-.front{outline:.22mm solid #103956;outline-offset:-.22mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4mm}
+.front{${edgeMarks ? '' : 'outline:.22mm solid #103956;outline-offset:-.22mm;'}display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4mm}${edgeMarks ? '\nsection:nth-of-type(odd) .sheet-art{opacity:1}' : ''}
 .qr svg{display:block;width:34mm;height:34mm}.front b{font-size:10pt;letter-spacing:.13em}
 .back{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:2mm}
 .back b{align-self:end;font-size:11pt;line-height:1.15}
@@ -145,9 +178,13 @@ section:last-child{break-after:auto}article{isolation:isolate;position:relative;
 </style><body>${pages.join('')}</body></html>`);
 }
 mkdirSync(output, { recursive: true });
-await print(examples, 'hoer-mal-wer-da-donnert-beispielkarten.html');
+await print(examples, 'hoer-mal-wer-da-donnert-beispielkarten.html', { edgeMarks: true });
 await print(deck, 'hoer-mal-wer-da-donnert-480-karten.html');
-writeFileSync(join(output, 'cards-print.json'), JSON.stringify(deck.map(({ composer, ...card }) => ({ ...card, composer: normalName(composer) })), null, 2) + '\n');
+await print(choir, 'hoer-mal-wer-da-donnert-chorkarten.html', { edgeMarks: true });
+const printManifest = (cards) => JSON.stringify(cards.map(({ composer, ...card }) => ({ ...card, composer: normalName(composer) })), null, 2) + '\n';
+writeFileSync(join(output, 'cards-print.json'), printManifest(deck));
+writeFileSync(join(output, 'choir-cards-print.json'), printManifest(choir));
 writeFileSync(join(output, 'card-preview-index.json'), JSON.stringify(appIndex, null, 2) + '\n');
 writeFileSync(join(output, 'example-codes.json'), JSON.stringify(examples.map(({ code }) => code), null, 2) + '\n');
 console.log(`${deck.length} cards, ${new Set(deck.map(({ composer }) => composer)).size} composers, ${Math.min(...deck.map(({ year }) => year))}–${Math.max(...deck.map(({ year }) => year))}`);
+console.log(`${choir.length} choir expansion cards`);

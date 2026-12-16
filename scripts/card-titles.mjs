@@ -259,6 +259,7 @@ export function normalName(name) {
     'Strauss, Johann, I': 'Johann Strauss (Vater)',
     'Strauss, Johann, II': 'Johann Strauss (Sohn)',
     'Mendelssohn, Felix': 'Felix Mendelssohn Bartholdy',
+    'Stanford, Charles Villiers, Sir': 'Charles Villiers Stanford',
   };
   if (established[name]) return established[name];
   const [family, given, ...rest] = name.split(', ');
