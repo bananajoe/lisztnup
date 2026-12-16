@@ -7,96 +7,124 @@ import { additions, germanTitle, normalName } from './card-titles.mjs';
 import { choirSelections, extraChoirSelections, jenkins } from './choir-cards.mjs';
 
 const [, , output, catalogPath] = process.argv;
-if (!output || !catalogPath) throw new Error('Usage: npm run print:cards -- <output folder> <upstream catalog JSON>');
+if (!output) throw new Error('Usage: npm run print:cards -- <output folder> [upstream catalog JSON]');
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const source = read(new URL('../src/deck.json', import.meta.url));
-const catalog = read(catalogPath);
-const byGid = new Map(catalog.works.map((work) => [work.gid, work]));
-const composers = new Map(catalog.composers.map(({ gid, name }) => [gid, name]));
-const appIndex = Object.fromEntries(source.cards.filter((card) => card.year).map(({ code, deezerIds }) => [code, deezerIds]));
-const workCodes = new Map(source.cards.map(({ workGid, code }) => [code, workGid]));
-function codeFor(gid) {
-  assert.match(gid, /^[0-9a-f]{8}$/);
-  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-  return Number.parseInt(gid, 16).toString(32).padStart(7, '0').split('')
-    .map((digit) => alphabet[Number.parseInt(digit, 32)]).join('');
-}
+const icons = Object.fromEntries(['treble-clef', 'choir'].map((name) => {
+  const svg = readFileSync(new URL(`../public/icons/${name}.svg`, import.meta.url), 'utf8');
+  return [name, svg.replace('<svg ', '<svg class="card-icon" ')];
+}));
 
-const newCards = Object.entries(additions).map(([gid, german]) => {
-  const work = byGid.get(gid);
-  assert.ok(work, `Unknown work ${gid}`);
-  const year = work.end_year ?? work.begin_year;
-  const composer = composers.get(work.composer_gid ?? work.composer);
-  const part = work.parts.filter((part) => part.deezer.length).sort((a, b) => b.score - a.score)[0];
-  assert.ok(year && composer && part, `Incomplete work ${gid}`);
-  const code = codeFor(gid);
-  assert.ok(!workCodes.has(code) || workCodes.get(code) === gid, `Duplicate code ${code}`);
-  const deezerIds = [...new Set(part.deezer)];
-  if (!appIndex[code]) appIndex[code] = deezerIds;
-  return { code, composer, year, work: german };
-});
-const newCodes = new Set(newCards.map(({ code }) => code));
-const existing = source.cards.filter(({ year, code }) => year && !newCodes.has(code))
-  .map(({ composer, work, year, code }) => ({ code, composer, year, work: germanTitle(work, composer) }));
-const age = (year) => year < 1750 ? 0 : year < 1820 ? 1 : year < 1900 ? 2 : 3;
-const quotas = [53, 94, 227, 106];
-const selected = quotas.flatMap((goal, era) => {
-  const planned = newCards.filter(({ year }) => age(year) === era);
-  const group = existing.filter(({ year }) => age(year) === era);
-  // Round-robin across composers, keeping the upstream preference order within each composer.
-  const buckets = [...Map.groupBy(group, ({ composer }) => composer).values()];
-  while (planned.length < goal) {
-    const next = buckets.flatMap((bucket) => bucket.length ? [bucket.shift()] : []);
-    assert.ok(next.length, `Not enough works for era ${era}`);
-    planned.push(...next.slice(0, goal - planned.length));
+function buildDeck(catalogPath) {
+  const source = read(new URL('../src/deck.json', import.meta.url));
+  const catalog = read(catalogPath);
+  const byGid = new Map(catalog.works.map((work) => [work.gid, work]));
+  const composers = new Map(catalog.composers.map(({ gid, name }) => [gid, name]));
+  const appIndex = Object.fromEntries(source.cards.filter((card) => card.year).map(({ code, deezerIds }) => [code, deezerIds]));
+  const workCodes = new Map(source.cards.map(({ workGid, code }) => [code, workGid]));
+  function codeFor(gid) {
+    assert.match(gid, /^[0-9a-f]{8}$/);
+    const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    return Number.parseInt(gid, 16).toString(32).padStart(7, '0').split('')
+      .map((digit) => alphabet[Number.parseInt(digit, 32)]).join('');
   }
-  return planned;
-});
-const exampleGroups = [newCards.filter(({ year }) => year < 1750), newCards.filter(({ year }) => year >= 1900)];
-const examples = [
-  ...exampleGroups[0].filter(({ composer }, i, group) => group.findIndex((x) => x.composer === composer) === i).slice(0, 4),
-  existing.find(({ work }) => work.startsWith('Die Zauberflöte')),
-  newCards.find(({ composer }) => composer === 'Schumann, Clara'),
-  ...exampleGroups[1].filter(({ year }) => year >= 1970).slice(-4),
-  ...exampleGroups[1].filter(({ year }) => year < 1970).slice(0, 2),
-];
-assert.equal(examples.length, 12);
-const exampleCodes = new Set(examples.map(({ code }) => code));
-assert.ok(examples.every(({ code }) => selected.some((card) => card.code === code)));
-const rest = selected.filter(({ code }) => !exampleCodes.has(code));
-// Shuffle consistently so a printed stack does not group answers by date or composer.
-const deck = [...examples, ...rest.sort((a, b) => a.code.localeCompare(b.code, 'en'))];
-assert.equal(deck.length, 480);
-assert.equal(new Set(deck.map(({ code }) => code)).size, deck.length);
-assert.ok(deck.every(({ code }) => appIndex[code]?.length));
 
-function addChoirCard(key, { composer, year, work, deezerIds }) {
-  const code = codeFor(createHash('sha256').update(`choir:${key}`).digest('hex').slice(0, 8));
-  assert.ok(composer && year && work && deezerIds?.length, `Incomplete choir card ${key}`);
-  assert.ok(!workCodes.has(code) && !appIndex[code], `Duplicate choir card code ${code}`);
-  appIndex[code] = [...new Set(deezerIds)];
-  return { code, composer, year, work };
-}
-
-const deckTrackIds = new Set(deck.flatMap(({ code }) => appIndex[code]));
-const allChoirSelections = [...choirSelections, ...extraChoirSelections];
-assert.equal(new Set(allChoirSelections.map(([workGid]) => workGid)).size, allChoirSelections.length);
-function choirCard([workGid, partGid, title, year]) {
-  const work = byGid.get(workGid);
-  assert.ok(work?.type === 'vocal', `Unknown vocal work ${workGid}`);
-  const part = work.parts.find(({ gid }) => gid === partGid);
-  assert.ok(!part?.deezer.some((id) => deckTrackIds.has(id)), `Choir recording already in the main deck: ${partGid}`);
-  return addChoirCard(partGid, {
-    composer: composers.get(work.composer_gid ?? work.composer),
-    year: year ?? work.end_year ?? work.begin_year,
-    work: title,
-    deezerIds: part?.deezer,
+  const newCards = Object.entries(additions).map(([gid, german]) => {
+    const work = byGid.get(gid);
+    assert.ok(work, `Unknown work ${gid}`);
+    const year = work.end_year ?? work.begin_year;
+    const composer = composers.get(work.composer_gid ?? work.composer);
+    const part = work.parts.filter((part) => part.deezer.length).sort((a, b) => b.score - a.score)[0];
+    assert.ok(year && composer && part, `Incomplete work ${gid}`);
+    const code = codeFor(gid);
+    assert.ok(!workCodes.has(code) || workCodes.get(code) === gid, `Duplicate code ${code}`);
+    const deezerIds = [...new Set(part.deezer)];
+    if (!appIndex[code]) appIndex[code] = deezerIds;
+    return { code, composer, year, work: german };
   });
+  const newCodes = new Set(newCards.map(({ code }) => code));
+  const existing = source.cards.filter(({ year, code }) => year && !newCodes.has(code))
+    .map(({ composer, work, year, code }) => ({ code, composer, year, work: germanTitle(work, composer) }));
+  const age = (year) => year < 1750 ? 0 : year < 1820 ? 1 : year < 1900 ? 2 : 3;
+  const quotas = [53, 94, 227, 106];
+  const selected = quotas.flatMap((goal, era) => {
+    const planned = newCards.filter(({ year }) => age(year) === era);
+    const group = existing.filter(({ year }) => age(year) === era);
+    // Round-robin across composers, keeping the upstream preference order within each composer.
+    const buckets = [...Map.groupBy(group, ({ composer }) => composer).values()];
+    while (planned.length < goal) {
+      const next = buckets.flatMap((bucket) => bucket.length ? [bucket.shift()] : []);
+      assert.ok(next.length, `Not enough works for era ${era}`);
+      planned.push(...next.slice(0, goal - planned.length));
+    }
+    return planned;
+  });
+  const exampleGroups = [newCards.filter(({ year }) => year < 1750), newCards.filter(({ year }) => year >= 1900)];
+  const examples = [
+    ...exampleGroups[0].filter(({ composer }, i, group) => group.findIndex((x) => x.composer === composer) === i).slice(0, 4),
+    existing.find(({ work }) => work.startsWith('Die Zauberflöte')),
+    newCards.find(({ composer }) => composer === 'Schumann, Clara'),
+    ...exampleGroups[1].filter(({ year }) => year >= 1970).slice(-4),
+    ...exampleGroups[1].filter(({ year }) => year < 1970).slice(0, 2),
+  ];
+  assert.equal(examples.length, 12);
+  const exampleCodes = new Set(examples.map(({ code }) => code));
+  assert.ok(examples.every(({ code }) => selected.some((card) => card.code === code)));
+  const rest = selected.filter(({ code }) => !exampleCodes.has(code));
+  // Shuffle consistently so a printed stack does not group answers by date or composer.
+  const deck = [...examples, ...rest.sort((a, b) => a.code.localeCompare(b.code, 'en'))];
+  assert.equal(deck.length, 480);
+  assert.equal(new Set(deck.map(({ code }) => code)).size, deck.length);
+  assert.ok(deck.every(({ code }) => appIndex[code]?.length));
+  function addChoirCard(key, { composer, year, work, deezerIds }) {
+    const code = codeFor(createHash('sha256').update(`choir:${key}`).digest('hex').slice(0, 8));
+    assert.ok(composer && year && work && deezerIds?.length, `Incomplete choir card ${key}`);
+    assert.ok(!workCodes.has(code) && !appIndex[code], `Duplicate choir card code ${code}`);
+    appIndex[code] = [...new Set(deezerIds)];
+    return { code, composer, year, work };
+  }
+
+  const deckTrackIds = new Set(deck.flatMap(({ code }) => appIndex[code]));
+  const allChoirSelections = [...choirSelections, ...extraChoirSelections];
+  assert.equal(new Set(allChoirSelections.map(([workGid]) => workGid)).size, allChoirSelections.length);
+  function choirCard([workGid, partGid, title, year]) {
+    const work = byGid.get(workGid);
+    assert.ok(work?.type === 'vocal', `Unknown vocal work ${workGid}`);
+    const part = work.parts.find(({ gid }) => gid === partGid);
+    assert.ok(!part?.deezer.some((id) => deckTrackIds.has(id)), `Choir recording already in the main deck: ${partGid}`);
+    return addChoirCard(partGid, {
+      composer: composers.get(work.composer_gid ?? work.composer),
+      year: year ?? work.end_year ?? work.begin_year,
+      work: title,
+      deezerIds: part?.deezer,
+    });
+  }
+  const byCode = (a, b) => a.code.localeCompare(b.code, 'en');
+  const originalChoir = [...choirSelections.map(choirCard), addChoirCard(`deezer:${jenkins.deezerIds[0]}`, jenkins)];
+  const choir = [...originalChoir.sort(byCode), ...extraChoirSelections.map(choirCard).sort(byCode)];
+  assert.equal(choir.length, 120);
+  return { deck, examples, appIndex, choir };
 }
-const byCode = (a, b) => a.code.localeCompare(b.code, 'en');
-const originalChoir = [...choirSelections.map(choirCard), addChoirCard(`deezer:${jenkins.deezerIds[0]}`, jenkins)];
-const choir = [...originalChoir.sort(byCode), ...extraChoirSelections.map(choirCard).sort(byCode)];
-assert.equal(choir.length, 120);
+
+function readPrintedDeck() {
+  const deck = read(join(output, 'cards-print.json'));
+  const choir = read(join(output, 'choir-cards-print.json'));
+  const appIndex = read(join(output, 'card-preview-index.json'));
+  const byCode = new Map(deck.map((card) => [card.code, card]));
+  const examples = read(join(output, 'example-codes.json')).map((code) => {
+    const card = byCode.get(code);
+    assert.ok(card, `Sample card ${code} is missing from the printed deck`);
+    return card;
+  });
+  assert.equal(deck.length, 480);
+  assert.equal(byCode.size, deck.length);
+  assert.equal(examples.length, 12);
+  assert.equal(choir.length, 120);
+  assert.equal(new Set([...deck, ...choir].map(({ code }) => code)).size, 600);
+  assert.ok([...deck, ...choir].every(({ code }) => appIndex[code]?.length));
+  return { deck, examples, appIndex, choir };
+}
+
+const { deck, examples, appIndex, choir } = catalogPath ? buildDeck(catalogPath) : readPrintedDeck();
 
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const paper = '#fffaef';
@@ -142,7 +170,7 @@ const cutMarks = `<svg class="sheet-art" viewBox="0 0 190 250" aria-hidden="true
 <path d="M5 0v3m60-3v3m60-3v3m60-3v3M5 247v3m60-3v3m60-3v3m60-3v3M0 5h3m-3 60h3m-3 60h3m-3 60h3m-3 60h3M187 5h3m-3 60h3m-3 60h3m-3 60h3m-3 60h3"/>
 </svg>`;
 
-async function print(cards, filename, { edgeMarks = false } = {}) {
+async function print(cards, filename, iconName = 'treble-clef') {
   const pages = [];
   for (let start = 0; start < cards.length; start += 12) {
     const batch = cards.slice(start, start + 12);
@@ -158,9 +186,11 @@ async function print(cards, filename, { edgeMarks = false } = {}) {
       if (!card) return '<div></div>';
       const { year, composer, work } = card;
       const size = work.length > 85 ? 'long' : work.length > 58 ? 'medium' : '';
-      return `<article class="back"><b>${escape(normalName(composer))}</b><strong>${year}</strong><div class="title ${size}">${escape(work)}</div></article>`;
+      const icon = icons[iconName]
+        .replaceAll('"title"', `"icon-${card.code}"`);
+      return `<article class="back">${icon}<b>${escape(normalName(composer))}</b><strong>${year}</strong><div class="title ${size}">${escape(work)}</div></article>`;
     });
-    pages.push(`<section><div class="bleed" aria-hidden="true">${edgeMarks ? cutMarks : ''}</div>${fronts.join('')}</section><section><div class="bleed" aria-hidden="true">${backArt(batch[0].code)}</div>${backs.join('')}</section>`);
+    pages.push(`<section><div class="bleed" aria-hidden="true">${cutMarks}</div>${fronts.join('')}</section><section><div class="bleed" aria-hidden="true">${backArt(batch[0].code)}</div>${backs.join('')}</section>`);
   }
   writeFileSync(join(output, filename), `<!doctype html><html lang="de"><meta charset="utf-8"><title>Hör mal, wer da donnert! · Spielkarten</title><style>
 @page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;color:#103956;font:10pt Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -169,22 +199,26 @@ section{position:relative;isolation:isolate;padding:28.5mm 15mm;display:grid;gri
 .sheet-art{display:block;width:100%;height:100%;opacity:.32}
 section:last-child{break-after:auto}article{isolation:isolate;position:relative;overflow:hidden;width:60mm;height:60mm;text-align:center;padding:4mm 5mm}
 .ribbons{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.30}
-.front{${edgeMarks ? '' : 'outline:.22mm solid #103956;outline-offset:-.22mm;'}display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4mm}${edgeMarks ? '\nsection:nth-of-type(odd) .sheet-art{opacity:1}' : ''}
+.front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4mm}
+section:nth-of-type(odd) .sheet-art{opacity:1}
 .qr svg{display:block;width:34mm;height:34mm}.front b{font-size:10pt;letter-spacing:.13em}
 .back{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:2mm}
+.card-icon{position:absolute;top:3mm;right:3mm;width:6mm;height:6mm}
 .back b{align-self:end;font-size:11pt;line-height:1.15}
 .back strong{font:bold 34pt/1 Georgia,serif;color:#a63512}
 .title{align-self:start;font:12pt/1.16 Georgia,serif;overflow-wrap:anywhere}.title.medium{font-size:10.5pt}.title.long{font-size:9.5pt}
 </style><body>${pages.join('')}</body></html>`);
 }
 mkdirSync(output, { recursive: true });
-await print(examples, 'hoer-mal-wer-da-donnert-beispielkarten.html', { edgeMarks: true });
+await print(examples, 'hoer-mal-wer-da-donnert-beispielkarten.html');
 await print(deck, 'hoer-mal-wer-da-donnert-480-karten.html');
-await print(choir, 'hoer-mal-wer-da-donnert-chorkarten.html', { edgeMarks: true });
+await print(choir, 'hoer-mal-wer-da-donnert-chorkarten.html', 'choir');
 const printManifest = (cards) => JSON.stringify(cards.map(({ composer, ...card }) => ({ ...card, composer: normalName(composer) })), null, 2) + '\n';
-writeFileSync(join(output, 'cards-print.json'), printManifest(deck));
-writeFileSync(join(output, 'choir-cards-print.json'), printManifest(choir));
-writeFileSync(join(output, 'card-preview-index.json'), JSON.stringify(appIndex, null, 2) + '\n');
-writeFileSync(join(output, 'example-codes.json'), JSON.stringify(examples.map(({ code }) => code), null, 2) + '\n');
+if (catalogPath) {
+  writeFileSync(join(output, 'cards-print.json'), printManifest(deck));
+  writeFileSync(join(output, 'choir-cards-print.json'), printManifest(choir));
+  writeFileSync(join(output, 'card-preview-index.json'), JSON.stringify(appIndex, null, 2) + '\n');
+  writeFileSync(join(output, 'example-codes.json'), JSON.stringify(examples.map(({ code }) => code), null, 2) + '\n');
+}
 console.log(`${deck.length} cards, ${new Set(deck.map(({ composer }) => composer)).size} composers, ${Math.min(...deck.map(({ year }) => year))}–${Math.max(...deck.map(({ year }) => year))}`);
 console.log(`${choir.length} choir expansion cards`);

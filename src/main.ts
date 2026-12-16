@@ -1,5 +1,7 @@
 import './style.css';
 import index from '../print/card-preview-index.json';
+import printedCards from '../print/cards-print.json';
+import choirCards from '../print/choir-cards-print.json';
 import examples from '../print/example-codes.json';
 import { resolvePreview } from './preview';
 
@@ -21,17 +23,45 @@ const video = get<HTMLVideoElement>('camera');
 const audio = get<HTMLAudioElement>('audio');
 const status = get('status');
 const player = get('player');
-const playerTitle = get('player-title');
-const trackState = get('track-state');
-const trackCode = get('track-code');
 const play = get<HTMLButtonElement>('play');
 const playLabel = get('play-label');
 const replay = get<HTMLButtonElement>('replay');
-const stop = get<HTMLButtonElement>('stop');
 const retry = get<HTMLButtonElement>('retry');
+const reveal = get<HTMLButtonElement>('reveal');
+const answer = get('answer');
+const answerComposer = get('answer-composer');
+const answerWork = get('answer-work');
+const answerYear = get('answer-year');
+
+const answers = new Map([...printedCards, ...choirCards].map((entry) => [entry.code, entry]));
+
+function hideAnswer() {
+  answer.hidden = true;
+  reveal.hidden = false;
+}
+
+function showAnswer() {
+  if (!card) return;
+  const entry = answers.get(card.code);
+  if (!entry) {
+    console.error(`No answer found for card ${card.code}`);
+    answerComposer.textContent = 'No answer is available for this card.';
+    answerWork.textContent = '';
+    answerYear.textContent = '';
+    answer.hidden = false;
+    return;
+  }
+  answerComposer.textContent = entry.composer;
+  answerWork.textContent = entry.work;
+  answerYear.textContent = String(entry.year);
+  answer.hidden = false;
+  reveal.hidden = true;
+}
 
 type Card = { code: string; deezerIds: number[] };
-const cards = new Map(Object.entries(index).map(([code, deezerIds]) => [code, { code, deezerIds }]));
+const cards = new Map(Object.entries(index)
+  .filter(([code]) => answers.has(code))
+  .map(([code, deezerIds]) => [code, { code, deezerIds }]));
 let card: Card | undefined;
 let lookup: AbortController | undefined;
 let attempt = 0;
@@ -48,11 +78,10 @@ function showScanStatus(message: string) {
 function showPlaybackState(playing: boolean) {
   play.toggleAttribute('data-playing', playing);
   playLabel.textContent = playing ? 'Pause' : 'Play';
-  trackState.textContent = playing ? 'Now playing' : 'Selected track';
 }
 
 function controls(ready: boolean) {
-  play.disabled = replay.disabled = stop.disabled = !ready;
+  play.disabled = replay.disabled = !ready;
   showPlaybackState(false);
 }
 
@@ -114,14 +143,14 @@ function select(value: string) {
   }
 
   card = next;
-  trackCode.textContent = `Card ${next.code}`;
   stopCamera();
   showScanStatus('');
   input.value = '';
   manual.open = false;
   player.hidden = false;
+  hideAnswer();
+  reveal.disabled = false;
   void prepare(next);
-  playerTitle.focus({ preventScroll: true });
   if (player.getBoundingClientRect().top < 0 || play.getBoundingClientRect().bottom > window.innerHeight) {
     player.scrollIntoView({ block: 'start' });
   }
@@ -154,6 +183,7 @@ function stopCamera() {
   stream = undefined;
   video.srcObject = null;
   scanStage.hidden = true;
+  player.hidden = !card;
   scan.setAttribute('aria-expanded', 'false');
   scanLabel.textContent = card ? 'Scan next card' : 'Scan a card';
 }
@@ -167,6 +197,10 @@ async function startCamera() {
   }
   const run = ++cameraRun;
   scanning = true;
+  audio.pause();
+  player.hidden = true;
+  scanStage.hidden = false;
+  scan.setAttribute('aria-expanded', 'true');
   scanLabel.textContent = 'Close camera';
   showScanStatus('Allow camera access, then point it at the card’s QR code.');
   try {
@@ -177,8 +211,6 @@ async function startCamera() {
     }
     stream = camera;
     video.srcObject = camera;
-    scanStage.hidden = false;
-    scan.setAttribute('aria-expanded', 'true');
     const { default: decode } = await import('jsqr');
     if (cameraRun !== run) return;
     await video.play();
@@ -240,11 +272,7 @@ scan.onclick = () => {
 };
 play.onclick = () => audio.paused ? void startAudio(false) : audio.pause();
 replay.onclick = () => void startAudio(true);
-stop.onclick = () => {
-  audio.pause();
-  audio.currentTime = 0;
-  status.textContent = 'Stopped. Tap Play to start again.';
-};
+reveal.onclick = showAnswer;
 retry.onclick = () => { if (card) void prepare(card); };
 audio.addEventListener('play', () => { if (!audio.paused && !play.disabled) showPlaybackState(true); });
 audio.addEventListener('playing', () => {
