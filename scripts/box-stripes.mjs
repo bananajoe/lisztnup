@@ -15,11 +15,11 @@ const backdrop = `<svg class="bg" viewBox="0 0 720 190" preserveAspectRatio="xMi
 
 const html = `<!doctype html><meta charset="utf-8"><title>Hör mal, wer da donnert! – Schachtelstreifen</title>
 <style>
-@page{size:210mm 114mm;margin:0}
+@page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
-body{margin:0;color:#103956;font-family:Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.s{position:relative;overflow:hidden;width:210mm;height:57mm;background:radial-gradient(ellipse at 50% 0,#fffaf0,#fbf0dc 70%);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.s+.s{border-top:.2mm dashed #a96b19}
+body{margin:0;padding:30mm 0 0 28.5mm;width:297mm;height:210mm;overflow:hidden;color:#103956;font-family:Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.s{position:relative;outline:.2mm dashed #a96b19;overflow:hidden;width:240mm;height:57mm;background:radial-gradient(ellipse at 50% 0,#fffaf0,#fbf0dc 70%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s+.s{margin-top:10mm}
 .bg{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
 .s>*:not(.bg){position:relative}
 h1{margin:0;font:italic 700 26.5pt/1.05 Georgia,'Times New Roman',serif;letter-spacing:-.055em;text-align:center}
@@ -37,6 +37,8 @@ const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 execFileSync(edge, ['--headless', '--disable-gpu', '--no-pdf-header-footer',
   `--print-to-pdf=${resolve('print/box-stripes.pdf')}`, 'file:///' + resolve('print/box-stripes.html').replaceAll('\\', '/')]);
 console.log('print/box-stripes.pdf');
+
+
 
 
 
